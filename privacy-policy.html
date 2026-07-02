@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Política de Privacidade — Contrato IA</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a2b2b' stroke-width='1.6'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='5.5'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="bg-gradient"></div>
+  <div class="doc-page">
+    <p class="back-link"><a href="index.html">&larr; Voltar para a ferramenta</a></p>
+    <span class="eyebrow">Comunidade Maestros da IA</span>
+    <h1>Política de Privacidade</h1>
+    <p class="subtitle">Última atualização: 01/07/2026</p>
+
+    <p style="margin-top:20px">Esta Política descreve como a ferramenta <strong>Contrato IA</strong>, oferecida pela comunidade <strong>Maestros da IA</strong>, trata dados pessoais, em conformidade com a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018).</p>
+
+    <h2>1. Dados coletados</h2>
+    <p>Coletamos o mínimo necessário para funcionar:</p>
+    <ul>
+      <li><strong>E-mail e/ou WhatsApp:</strong> usados apenas no momento do login para verificar se você é membro ativo da comunidade.</li>
+    </ul>
+    <p>Os <strong>dados que você digita no contrato</strong> (partes, valores, objeto, etc.) e sua <strong>chave de API</strong> ficam <strong>apenas no seu navegador</strong>. Eles não são enviados para os nossos servidores nem armazenados por nós — a geração do contrato roda diretamente entre o seu navegador e o provedor de IA da sua própria chave (BYOK).</p>
+
+    <h2>2. Como a verificação de acesso funciona</h2>
+    <p>Ao entrar, o navegador envia seu e-mail/WhatsApp para um único endpoint seguro (webhook n8n) que apenas confirma se há uma compra ativa da comunidade. O navegador <strong>não acessa banco de dados diretamente</strong> e não recebe dados de outros membros. A resposta é mínima (apenas se o acesso é válido e o seu primeiro nome para saudação).</p>
+
+    <h2>3. Finalidade e base legal</h2>
+    <p>O tratamento do e-mail/WhatsApp tem por finalidade confirmar o vínculo com a comunidade, com base no <strong>legítimo interesse</strong> (Art. 7º, IX) e na <strong>execução de contrato</strong> (Art. 7º, V) da assinatura Maestros da IA.</p>
+
+    <h2>4. Compartilhamento</h2>
+    <p>Não vendemos nem compartilhamos seus dados para fins comerciais. Serviços técnicos utilizados nos bastidores:</p>
+    <ul>
+      <li><strong>Netlify:</strong> hospedagem da página.</li>
+      <li><strong>n8n + Supabase (servidor):</strong> verificação de membros — acessados somente pelo servidor, nunca pelo seu navegador.</li>
+      <li><strong>Provedor de IA da sua chave (ex.: OpenRouter/OpenAI):</strong> recebe o conteúdo do contrato para gerá-lo, sob os termos da sua própria conta. Nós não intermediamos essa chamada.</li>
+    </ul>
+
+    <h2>5. Retenção</h2>
+    <p>Não retemos o conteúdo dos seus contratos nem sua chave — eles vivem só no seu navegador e somem quando você limpa os dados do site. Os registros de verificação de acesso existem enquanto você for membro.</p>
+
+    <h2>6. Seus direitos (LGPD)</h2>
+    <ul>
+      <li>Confirmação e acesso aos seus dados;</li>
+      <li>Correção de dados incompletos ou desatualizados;</li>
+      <li>Eliminação dos dados pessoais (veja abaixo);</li>
+      <li>Informação sobre compartilhamento;</li>
+      <li>Revogação do consentimento.</li>
+    </ul>
+
+    <div class="info-card seal-note">
+      <p style="margin:0"><strong>Solicitar exclusão dos seus dados:</strong> <a href="data-deletion.html">clique aqui</a>.</p>
+    </div>
+
+    <h2>7. Segurança</h2>
+    <ul>
+      <li>Comunicação criptografada (HTTPS/TLS);</li>
+      <li>Credenciais de banco de dados isoladas no servidor (nunca no navegador);</li>
+      <li>Row-Level Security (RLS) no banco;</li>
+      <li>Limitação de taxa de requisições;</li>
+      <li>Sua chave de API nunca é armazenada nos nossos servidores.</li>
+    </ul>
+
+    <h2>8. Contato</h2>
+    <ul>
+      <li><strong>E-mail:</strong> contato@lyraarte.com</li>
+      <li><strong>WhatsApp:</strong> +55 11 99735-2416</li>
+    </ul>
+
+    <p style="margin-top:40px" class="back-link"><a href="index.html">&larr; Voltar para a ferramenta</a></p>
+  </div>
+</body>
+</html>
