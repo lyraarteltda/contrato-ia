@@ -199,7 +199,7 @@ const App = (function () {
   // LLM call (BYOK) — reroll once on parse failure (COR-032),
   // reasoning budget on OpenRouter (COR-034).
   // ---------------------------------------------------------------
-  function fetchContent(messages, active, temperature) {
+  function fetchContent(messages, active, temperature, noReasoning) {
     const service = active.service;
     let url, headers, model;
     const body = { messages: messages, temperature: temperature, max_tokens: 16000 };
@@ -214,7 +214,13 @@ const App = (function () {
         'HTTP-Referer': 'https://contratoia.maestrosdaia.com',
         'X-Title': 'Contrato IA - Maestros da IA'
       };
-      body.reasoning = { effort: 'low' }; // COR-034 — cap thinking, reserve budget for JSON
+      // COR-034 — cap thinking, reserve budget for JSON. COR-035 — DeepSeek (via OpenRouter)
+      // routes the WHOLE answer into message.reasoning and returns message.content EMPTY when
+      // reasoning is enabled — and it is slow, so never send it for deepseek/* (they return a
+      // normal content string in a single fast call without it). Other reasoning models keep
+      // the COR-034 cap; the empty-content retry in fetchResilient is the universal safety net.
+      const isDeepSeek = model.indexOf('deepseek/') === 0;
+      if (!noReasoning && !isDeepSeek) body.reasoning = { effort: 'low' };
     } else {
       // native OpenAI fallback
       url = 'https://api.openai.com/v1/chat/completions';
@@ -234,17 +240,37 @@ const App = (function () {
             const m = (data && data.error && (data.error.message || data.error)) || ('HTTP ' + r.status);
             throw new Error(typeof m === 'string' ? m : JSON.stringify(m));
           }
-          const content = data && data.choices && data.choices[0] &&
-            data.choices[0].message && data.choices[0].message.content;
-          if (!content) throw new Error('Resposta vazia do modelo (verifique créditos/limite da sua chave).');
+          const msg = data && data.choices && data.choices[0] && data.choices[0].message;
+          const content = msg && msg.content;
+          if (!content || !content.trim()) {
+            // Empty content. COR-035: reasoning models can place the whole answer in
+            // message.reasoning and leave content empty (finish_reason 'stop'). Signal the
+            // caller to retry once WITHOUT the reasoning param, which restores a normal content.
+            const err = new Error('Resposta vazia do modelo (verifique créditos/limite da sua chave).');
+            err.emptyContent = true;
+            err.hadReasoning = !!(msg && msg.reasoning);
+            throw err;
+          }
           return content;
         });
       });
   }
 
+  // Empty-content recovery (COR-035): on the OpenRouter path, if a model returns empty
+  // content (answer stuck in message.reasoning), retry the SAME request once without the
+  // reasoning param before giving up. Safe/additive — only fires on the failure case.
+  function fetchResilient(messages, active, temperature) {
+    return fetchContent(messages, active, temperature, false).catch(function (e) {
+      if (e && e.emptyContent && active.service === 'openrouter') {
+        return fetchContent(messages, active, temperature, true);
+      }
+      throw e;
+    });
+  }
+
   function generateJSON(messages, active) {
     // first attempt
-    return fetchContent(messages, active, 0.5).then(function (content) {
+    return fetchResilient(messages, active, 0.5).then(function (content) {
       try { return parseJSON(content); }
       catch (e) {
         // reroll once, stricter + lower temperature (COR-032)
@@ -254,7 +280,7 @@ const App = (function () {
                    'objeto JSON completo, sem markdown e sem texto fora do JSON, usando aspas ' +
                    'tipográficas (“ ”) dentro dos valores.'
         }]);
-        return fetchContent(strict, active, 0.3).then(function (c2) { return parseJSON(c2); });
+        return fetchResilient(strict, active, 0.3).then(function (c2) { return parseJSON(c2); });
       }
     });
   }
